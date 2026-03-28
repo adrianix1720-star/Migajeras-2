@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Las Migajeras</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --neon-green: #39ff14;
+  --neon-cyan: #00f5ff;
+  --neon-orange: #ff6a00;
+  --neon-yellow: #ffe600;
+  --neon-pink: #ff2d78;
+  --dark: #0a0a0a;
+  --brick: #1a1008;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--dark);
+  color: #fff;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── BRICK TEXTURE ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(0,0,0,.35) 28px, rgba(0,0,0,.35) 30px),
+    repeating-linear-gradient(90deg, transparent, transparent 58px, rgba(0,0,0,.2) 58px, rgba(0,0,0,.2) 60px);
+  background-size: 60px 30px;
+  pointer-events:none; z-index:0;
+}
+
+/* ── NOISE OVERLAY ── */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:.5;
+}
+
+/* ─────────── HERO ─────────── */
+header {
+  position:relative; z-index:1;
+  min-height: 100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding: 40px 20px;
+  text-align:center;
+  overflow:hidden;
+}
+
+.glow-bg {
+  position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(57,255,20,.07) 0%, transparent 70%);
+}
+
+.logo-wrap {
+  position:relative;
+  margin-bottom: 10px;
+}
+
+.logo-bird {
+  font-size: clamp(5rem, 18vw, 11rem);
+  line-height:1;
+  filter: drop-shadow(0 0 18px var(--neon-green)) drop-shadow(0 0 40px var(--neon-green));
+  animation: pulse-green 3s ease-in-out infinite;
+}
+
+@keyframes pulse-green {
+  0%,100% { filter: drop-shadow(0 0 14px var(--neon-green)) drop-shadow(0 0 35px var(--neon-green)); }
+  50%      { filter: drop-shadow(0 0 28px var(--neon-green)) drop-shadow(0 0 60px var(--neon-green)) drop-shadow(0 0 100px rgba(57,255,20,.3)); }
+}
+
+.logo-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(3rem, 12vw, 7rem);
+  color: #fff;
+  text-shadow: 0 0 10px var(--neon-green), 0 0 30px var(--neon-green), 0 0 60px var(--neon-green);
+  animation: flicker 8s linear infinite;
+  line-height: 1;
+}
+
+@keyframes flicker {
+  0%,19%,21%,23%,25%,54%,56%,100% { opacity:1; }
+  20%,24%,55% { opacity:.85; }
+}
+
+.tagline {
+  font-family:'Bebas Neue', sans-serif;
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  letter-spacing: .3em;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan);
+  margin-top: 8px;
+}
+
+.hero-info {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:16px;
+  margin-top: 36px;
+}
+
+.hero-badge {
+  background: rgba(255,255,255,.04);
+  border: 1.5px solid rgba(255,255,255,.15);
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-size: .85rem;
+  font-weight:600;
+  backdrop-filter: blur(4px);
+  display:flex; align-items:center; gap:7px;
+}
+.hero-badge span { font-size:1.1rem; }
+
+.scroll-hint {
+  position:absolute; bottom:30px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  opacity:.5; animation: bob 2s ease-in-out infinite;
+  font-size:.75rem; letter-spacing:.1em; color:#fff;
+}
+.scroll-hint::after {
+  content:'';
+  width:1.5px; height:40px;
+  background: linear-gradient(to bottom, #fff, transparent);
+}
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+/* ── NAV ── */
+nav {
+  position:sticky; top:0; z-index:100;
+  background: rgba(10,10,10,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(57,255,20,.2);
+  display:flex; justify-content:center; flex-wrap:wrap; gap:6px;
+  padding: 12px 16px;
+}
+nav a {
+  font-family:'Bebas Neue', sans-serif;
+  font-size: .95rem;
+  letter-spacing:.12em;
+  text-decoration:none;
+  color: rgba(255,255,255,.6);
+  padding: 6px 18px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: all .25s;
+}
+nav a:hover, nav a.active {
+  color: var(--neon-green);
+  border-color: var(--neon-green);
+  text-shadow: 0 0 8px var(--neon-green);
+  box-shadow: 0 0 12px rgba(57,255,20,.2);
+}
+
+/* ── SECTIONS ── */
+section { position:relative; z-index:1; padding: 70px 20px; max-width:1100px; margin:0 auto; }
+
+.sec-title {
+  font-family:'Dancing Script', cursive;
+  font-size: clamp(2.8rem, 8vw, 5rem);
+  text-align:center;
+  margin-bottom: 50px;
+  position:relative;
+}
+.sec-title.cyan  { color:var(--neon-cyan);   text-shadow: 0 0 12px var(--neon-cyan),  0 0 40px var(--neon-cyan); }
+.sec-title.green { color:var(--neon-green);  text-shadow: 0 0 12px var(--neon-green), 0 0 40px var(--neon-green); }
+.sec-title.orange{ color:var(--neon-orange); text-shadow: 0 0 12px var(--neon-orange),0 0 40px var(--neon-orange); }
+
+/* ── DIVIDER ── */
+.divider {
+  width:100%; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent);
+  margin: 0 auto;
+  position:relative; z-index:1;
+}
+
+/* ── MICHELADAS GRID ── */
+.mich-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.mich-card {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  padding: 24px 22px;
+  position:relative;
+  overflow:hidden;
+  transition: transform .3s, box-shadow .3s;
+  cursor:pointer;
+}
+.mich-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background: var(--card-glow, rgba(0,245,255,.05));
+  opacity:0;
+  transition: opacity .3s;
+}
+.mich-card:hover { transform: translateY(-4px); }
+.mich-card:hover::before { opacity:1; }
+.mich-card:hover { box-shadow: 0 0 25px var(--card-shadow, rgba(0,245,255,.2)); }
+
+.card-top {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom: 10px;
+}
+.card-name {
+  font-family:'Dancing Script', cursive;
+  font-size: 1.8rem;
+  color: var(--cn, var(--neon-cyan));
+  text-shadow: 0 0 8px var(--cn, var(--neon-cyan));
+  line-height:1;
+}
+.card-price {
+  font-family:'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px var(--neon-yellow);
+  white-space:nowrap;
+}
+.card-desc {
+  font-size:.88rem;
+  color: rgba(255,255,255,.6);
+  line-height:1.5;
+}
+.card-emoji {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  display:block;
+}
+
+/* Highlight — Migajeras especiales */
+.mich-card.especial {
+  grid-column: span 1;
+  border-color: rgba(255,106,0,.4);
+}
+.mich-card.especial .card-name { --cn: var(--neon-orange); }
+.mich-card.especial { --card-glow: rgba(255,106,0,.07); --card-shadow: rgba(255,106,0,.25); }
+
+/* ── CERILLO BADGE ── */
+.cerillo-row {
+  display:flex; flex-wrap:wrap; gap:16px; justify-content:center;
+  margin-top: 12px;
+}
+.cerillo {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  padding: 16px 28px;
+  text-align:center;
+  min-width: 160px;
+}
+.cerillo-brand {
+  font-family:'Bebas Neue', sans-serif;
+  letter-spacing:.1em;
+  font-size:1.2rem;
+  color:#fff;
+}
+.cerillo-price {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:1.8rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px var(--neon-yellow);
+}
+.cerillo-note { font-size:.75rem; color: rgba(255,255,255,.4); margin-top:2px; }
+
+/* ── BONELESS ── */
+.boneless-wrap {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+@media(max-width:600px) { .boneless-wrap { grid-template-columns:1fr; } }
+
+.bl-card {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(57,255,20,.2);
+  border-radius: 12px;
+  padding: 28px;
+}
+.bl-card h3 {
+  font-family:'Bebas Neue', sans-serif;
+  letter-spacing:.12em;
+  font-size:1.3rem;
+  color: var(--neon-green);
+  text-shadow: 0 0 8px var(--neon-green);
+  margin-bottom: 14px;
+}
+.bl-card ul { list-style:none; }
+.bl-card ul li {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  font-size:.9rem;
+  color: rgba(255,255,255,.75);
+  display:flex; align-items:center; gap:8px;
+}
+.bl-card ul li::before { content:'›'; color:var(--neon-green); font-size:1.2rem; }
+.bl-card ul li:last-child { border-bottom:none; }
+
+.price-row {
+  display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin-top:30px;
+}
+.price-box {
+  border: 1.5px solid rgba(57,255,20,.4);
+  border-radius:10px;
+  padding:20px 36px;
+  text-align:center;
+  background:rgba(57,255,20,.04);
+}
+.price-box .pb-label {
+  font-family:'Bebas Neue', sans-serif;
+  letter-spacing:.12em;
+  font-size:1rem;
+  color:rgba(255,255,255,.6);
+  margin-bottom:4px;
+}
+.price-box .pb-price {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:2.4rem;
+  color:var(--neon-green);
+  text-shadow:0 0 12px var(--neon-green);
+}
+
+/* ── NOTA LITRO ── */
+.nota {
+  font-family:'Dancing Script', cursive;
+  font-size:1.2rem;
+  color:var(--neon-pink);
+  text-shadow:0 0 8px var(--neon-pink);
+  text-align:center;
+  margin-top: 40px;
+  opacity:.85;
+}
+
+/* ── INFO / FOOTER ── */
+footer {
+  position:relative; z-index:1;
+  background: rgba(0,0,0,.7);
+  border-top: 1px solid rgba(57,255,20,.15);
+  padding: 60px 20px 40px;
+  text-align:center;
+}
+footer .footer-logo {
+  font-family:'Dancing Script', cursive;
+  font-size: 3rem;
+  color:#fff;
+  text-shadow:0 0 12px var(--neon-green), 0 0 30px var(--neon-green);
+  margin-bottom:30px;
+}
+.info-grid {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:30px;
+  max-width:700px; margin:0 auto 30px;
+}
+.info-item {
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.info-icon { font-size:1.8rem; }
+.info-label {
+  font-family:'Bebas Neue', sans-serif;
+  letter-spacing:.1em;
+  font-size:.8rem;
+  color: rgba(255,255,255,.4);
+}
+.info-value {
+  font-weight:700;
+  font-size:.95rem;
+  color:#fff;
+  max-width:220px;
+  text-align:center;
+  line-height:1.4;
+}
+.info-value a { color: var(--neon-cyan); text-decoration:none; }
+.info-value a:hover { text-shadow: 0 0 8px var(--neon-cyan); }
+
+.cta-btn {
+  display:inline-block;
+  margin-top:10px;
+  font-family:'Bebas Neue', sans-serif;
+  letter-spacing:.15em;
+  font-size:1.1rem;
+  padding: 14px 40px;
+  border: 1.5px solid var(--neon-green);
+  color: var(--neon-green);
+  border-radius:6px;
+  text-decoration:none;
+  text-shadow: 0 0 8px var(--neon-green);
+  box-shadow: 0 0 15px rgba(57,255,20,.2), inset 0 0 15px rgba(57,255,20,.05);
+  transition: all .25s;
+}
+.cta-btn:hover {
+  background: rgba(57,255,20,.1);
+  box-shadow: 0 0 30px rgba(57,255,20,.4), inset 0 0 20px rgba(57,255,20,.1);
+  transform:scale(1.03);
+}
+
+footer small { display:block; margin-top:30px; color:rgba(255,255,255,.25); font-size:.75rem; }
+
+/* ── REVEAL ── */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity .55s, transform .55s; }
+.reveal.visible { opacity:1; transform:none; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:500;
+  background:rgba(0,0,0,.85); backdrop-filter:blur(6px);
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background: #111;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:16px;
+  padding:34px 30px;
+  max-width:400px; width:90%;
+  position:relative;
+  animation: pop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-close {
+  position:absolute; top:14px; right:16px;
+  background:none; border:none; color:#fff; font-size:1.5rem;
+  cursor:pointer; opacity:.5; transition:opacity .2s;
+}
+.modal-close:hover { opacity:1; }
+.modal-title {
+  font-family:'Dancing Script', cursive;
+  font-size:2.2rem;
+  margin-bottom:4px;
+}
+.modal-price {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:2rem;
+  color:var(--neon-yellow);
+  text-shadow:0 0 8px var(--neon-yellow);
+  margin-bottom:14px;
+}
+.modal-desc { font-size:.92rem; color:rgba(255,255,255,.7); line-height:1.6; }
+.modal-tag {
+  display:inline-block; margin-top:14px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:50px; padding:4px 14px;
+  font-size:.78rem; font-weight:600;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px) {
+  .mich-grid { grid-template-columns:1fr; }
+  .cerillo-row { flex-direction:column; align-items:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<header>
+  <div class="glow-bg"></div>
+  <div class="logo-wrap">
+    <div class="logo-bird">🐦</div>
+    <div class="logo-text">Las Migajeras</div>
+    <div class="tagline">Micheladas · Boneless · Buen Ambiente</div>
+  </div>
+  <div class="hero-info">
+    <div class="hero-badge"><span>📍</span> Víctor Hernández 16A, Azcapotzalco</div>
+    <div class="hero-badge"><span>🕕</span> Jue–Sáb · 6pm – 12am</div>
+    <div class="hero-badge"><span>📞</span> 55 2134 5655</div>
+  </div>
+  <div class="scroll-hint">MENÚ</div>
+</header>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#micheladas">🍺 Micheladas</a>
+  <a href="#migajeras">🌟 Migajeras</a>
+  <a href="#cerillos">🍶 Cerillos</a>
+  <a href="#boneless">🍗 Boneless</a>
+  <a href="#info">📍 Info</a>
+</nav>
+
+<!-- ══ MICHELADAS CLÁSICAS ══ -->
+<section id="micheladas">
+  <div class="sec-title cyan reveal">Micheladas</div>
+  <div class="mich-grid">
+
+    <div class="mich-card reveal" data-name="Clásica" data-price="$80" data-desc="La base de todo: sal, limón y cerveza bien fría. Simple, directa y perfecta." data-emoji="🍺" style="--cn:var(--neon-cyan);--card-glow:rgba(0,245,255,.06);--card-shadow:rgba(0,245,255,.2)">
+      <span class="card-emoji">🍺</span>
+      <div class="card-top">
+        <div class="card-name">Clásica</div>
+        <div class="card-price">$80</div>
+      </div>
+      <div class="card-desc">Sal, limón y cerveza</div>
+    </div>
+
+    <div class="mich-card reveal" data-name="Cubana" data-price="$80" data-desc="Un toque más carácter: sal, limón, salsas y cerveza. Perfecta para los que gustan del sabor intenso." data-emoji="🌶️" style="--cn:var(--neon-cyan);--card-glow:rgba(0,245,255,.06);--card-shadow:rgba(0,245,255,.2)">
+      <span class="card-emoji">🌶️</span>
+      <div class="card-top">
+        <div class="card-name">Cubana</div>
+        <div class="card-price">$80</div>
+      </div>
+      <div class="card-desc">Sal, limón, salsas y cerveza</div>
+    </div>
+
+    <div class="mich-card reveal" data-name="Clamato" data-price="$90" data-desc="El clásico de los clásicos con Clamato: sal, limón, clamato y cerveza. Sabor profundo y refrescante." data-emoji="🍅" style="--cn:var(--neon-cyan);--card-glow:rgba(0,245,255,.06);--card-shadow:rgba(0,245,255,.2)">
+      <span class="card-emoji">🍅</span>
+      <div class="card-top">
+        <div class="card-name">Clamato</div>
+        <div class="card-price">$90</div>
+      </div>
+      <div class="card-desc">Sal, limón, clamato y cerveza</div>
+    </div>
+
+  </div>
+  <p class="nota reveal">★ Todas las bebidas se sirven en vasos de 1 litro ★</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ MIGAJERAS ESPECIALES ══ -->
+<section id="migajeras">
+  <div class="sec-title orange reveal">Migajeras <span style="font-size:.6em;color:var(--neon-yellow)">$100</span></div>
+  <div class="mich-grid">
+
+    <div class="mich-card especial reveal" data-name="Junior H" data-price="$100" data-desc="Sal, limón, cerveza, caribe de manzana kiwi y pulpa de manzana. Frutal, refrescante y con carácter." data-emoji="🍏" data-tag="Manzana Kiwi">
+      <span class="card-emoji">🍏</span>
+      <div class="card-top">
+        <div class="card-name" style="--cn:var(--neon-orange)">Junior H</div>
+        <div class="card-price">$100</div>
+      </div>
+      <div class="card-desc">Caribe de manzana kiwi · Pulpa de manzana</div>
+    </div>
+
+    <div class="mich-card especial reveal" data-name="Ezpinoza Paz" data-price="$100" data-desc="Sal, limón, cerveza, caribe de tinto y pulpa de frutos rojos. Intenso, oscuro y lleno de sabor." data-emoji="🫐" data-tag="Frutos Rojos">
+      <span class="card-emoji">🫐</span>
+      <div class="card-top">
+        <div class="card-name" style="--cn:var(--neon-orange)">Ezpinoza Paz</div>
+        <div class="card-price">$100</div>
+      </div>
+      <div class="card-desc">Caribe de tinto · Pulpa de frutos rojos</div>
+    </div>
+
+    <div class="mich-card especial reveal" data-name="Juanga" data-price="$100" data-desc="Sal, limón, cerveza, caribe de fresa y pulpa de sandía. Dulce, fresca y muy refrescante." data-emoji="🍉" data-tag="Fresa & Sandía">
+      <span class="card-emoji">🍉</span>
+      <div class="card-top">
+        <div class="card-name" style="--cn:var(--neon-orange)">Juanga</div>
+        <div class="card-price">$100</div>
+      </div>
+      <div class="card-desc">Caribe de fresa · Pulpa de sandía</div>
+    </div>
+
+    <div class="mich-card especial reveal" data-name="Luismi" data-price="$100" data-desc="Sal, limón, cerveza, caribe de mango piña y pulpa de mango. Tropical y vibrante." data-emoji="🥭" data-tag="Mango Piña">
+      <span class="card-emoji">🥭</span>
+      <div class="card-top">
+        <div class="card-name" style="--cn:var(--neon-orange)">Luismi</div>
+        <div class="card-price">$100</div>
+      </div>
+      <div class="card-desc">Caribe de mango piña · Pulpa de mango</div>
+    </div>
+
+    <div class="mich-card especial reveal" data-name="Ana Gabriel" data-price="$100" data-desc="Sal, limón, cerveza, caribe de fresa y pulpa de fresa. Doble fresa para los que van all-in." data-emoji="🍓" data-tag="Fresa">
+      <span class="card-emoji">🍓</span>
+      <div class="card-top">
+        <div class="card-name" style="--cn:var(--neon-orange)">Ana Gabriel</div>
+        <div class="card-price">$100</div>
+      </div>
+      <div class="card-desc">Caribe de fresa · Pulpa de fresa</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ CERILLOS ══ -->
+<section id="cerillos">
+  <div class="sec-title cyan reveal">Cerillos</div>
+  <div class="cerillo-row reveal">
+    <div class="cerillo">
+      <div class="cerillo-brand">🍺 Corona / Victoria</div>
+      <div class="cerillo-price">$45</div>
+      <div class="cerillo-note">355ml</div>
+    </div>
+    <div class="cerillo">
+      <div class="cerillo-brand">🍺 Carta Blanca</div>
+      <div class="cerillo-price">$35</div>
+      <div class="cerillo-note">355ml</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ BONELESS ══ -->
+<section id="boneless">
+  <div class="sec-title green reveal">Boneless</div>
+  <div class="boneless-wrap">
+
+    <div class="bl-card reveal">
+      <h3>🌶️ Salsas disponibles</h3>
+      <ul>
+        <li>BBQ</li>
+        <li>Frutos rojos / Chipotle</li>
+        <li>Mango / Habanero</li>
+        <li>Maracuyá / Habanero</li>
+        <li>Tamarindo / 3 chiles</li>
+      </ul>
+    </div>
+
+    <div class="bl-card reveal">
+      <h3>🍗 Estilo de boneless</h3>
+      <ul>
+        <li>Natural</li>
+        <li>Pimienta limón</li>
+        <li>Buffalo</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="price-row reveal">
+    <div class="price-box">
+      <div class="pb-label">Orden</div>
+      <div class="pb-price">$75</div>
+    </div>
+    <div class="price-box">
+      <div class="pb-label">Con Papas</div>
+      <div class="pb-price">$90</div>
+    </div>
+    <div class="price-box">
+      <div class="pb-label">Solo Papas</div>
+      <div class="pb-price">$40</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ INFO / FOOTER ══ -->
+<footer id="info">
+  <div class="footer-logo">Las Migajeras</div>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-icon">📍</span>
+      <div class="info-label">Dirección</div>
+      <div class="info-value">Víctor Hernández 16A, Azcapotzalco, CDMX</div>
+    </div>
+    <div class="info-item">
+      <span class="info-icon">🕕</span>
+      <div class="info-label">Horario</div>
+      <div class="info-value">Jueves a Sábado<br>6:00 pm – 12:00 am</div>
+    </div>
+    <div class="info-item">
+      <span class="info-icon">📞</span>
+      <div class="info-label">Teléfono</div>
+      <div class="info-value"><a href="tel:5521345655">55 2134 5655</a></div>
+    </div>
+  </div>
+  <a class="cta-btn" href="tel:5521345655">📞 Llámanos</a>
+  <small>© 2026 Las Migajeras · Azcapotzalco · Hecho con 🍺 y mucho sabor</small>
+</footer>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-price" id="mPrice"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <div class="modal-tag" id="mTag" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+// ── Scroll reveal
+const revEls = document.querySelectorAll('.reveal');
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 70);
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revEls.forEach(r => revObs.observe(r));
+
+// ── Active nav on scroll
+const secs = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (window.scrollY >= s.offsetTop - 130) cur = s.id; });
+  links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+});
+
+// ── Card modal
+const modal = document.getElementById('modal');
+const mClose = document.getElementById('modalClose');
+
+document.querySelectorAll('.mich-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.getElementById('mTitle').textContent = (card.dataset.emoji || '') + ' ' + card.dataset.name;
+    document.getElementById('mPrice').textContent = card.dataset.price;
+    document.getElementById('mDesc').textContent = card.dataset.desc;
+    const tag = document.getElementById('mTag');
+    if (card.dataset.tag) { tag.textContent = '🏷️ ' + card.dataset.tag; tag.style.display='inline-block'; }
+    else { tag.style.display='none'; }
+    modal.classList.add('open');
+  });
+});
+mClose.addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', e => { if(e.target===modal) modal.classList.remove('open'); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') modal.classList.remove('open'); });
+</script>
+</body>
+</html>
